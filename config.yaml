@@ -1,0 +1,40 @@
+event_start_utc: "2026-05-20T21:45:00Z"
+event_duration_minutes: 105
+
+n_sessions: 2000
+peak_concurrency_ratio: 0.65
+seed: 42
+
+cdn_b_degradation_window_min: [60, 75]
+
+out_of_order_max_seconds: 15
+duplicate_rate: 0.01
+schema_v2_rate: 0.005
+device_clock_skew_seconds: 5
+
+output_dir: "data/raw"
+
+# Pipeline settings
+bronze_dir: "data/bronze"
+silver_dir: "data/silver"
+gold_dir: "data/gold"
+
+# Kafka / Redpanda
+kafka_bootstrap_servers: "localhost:19092"
+kafka_topics:
+  player_events: "player-events"
+  scte35_markers: "scte35-markers"
+  content_metadata: "content-metadata"
+  ad_decisions: "ad-decisions"
+
+# Silver streaming
+silver_flush_interval_s: 30
+silver_window_size_s: 60
+silver_allowed_lateness_s: 15
+
+# Data quality
+quality_freshness_max_delay_s: 300
+quality_min_events_per_minute: 100
+quality_max_duplicate_rate: 0.02
+quality_max_error_rate_normal: 0.005
+quality_max_error_rate_degraded: 0.15

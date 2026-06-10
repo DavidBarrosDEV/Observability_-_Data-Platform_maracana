@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scte35_markers_v1",
+  "title": "SCTE35Marker",
+  "description": "Cue tone SCTE-35 extraído pelo packager — fronteiras de programa, breaks comerciais, blackouts.",
+  "type": "object",
+  "required": ["marker_id","channel","splice_command","event_id_scte","out_of_network","pts_time","wallclock","duration_s","break_type"],
+  "additionalProperties": false,
+  "properties": {
+    "marker_id":      { "type": "string", "format": "uuid" },
+    "channel":        { "type": "string" },
+    "splice_command": { "type": "string", "enum": ["splice_insert","time_signal"] },
+    "event_id_scte":  { "type": "integer", "minimum": 0 },
+    "out_of_network": { "type": "boolean" },
+    "pts_time":       { "type": "integer", "minimum": 0, "description": "PTS em ticks de 90kHz" },
+    "wallclock":      { "type": "string", "format": "date-time" },
+    "duration_s":     { "type": "integer", "minimum": 0 },
+    "break_type":     { "type": "string", "enum": ["commercial","program_boundary","blackout"] }
+  }
+}

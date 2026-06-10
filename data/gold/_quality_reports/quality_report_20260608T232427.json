@@ -1,0 +1,62 @@
+[
+  {
+    "check_id": "QC-01",
+    "dimension": "FRESHNESS",
+    "description": "Último evento player_events < 5 min de age (runtime)",
+    "passed": true,
+    "value": 1636547.227051,
+    "threshold": null,
+    "message": "Delay 1636547s (dados históricos em modo simulação; SLO=300s)",
+    "evaluated_at": "2026-06-08T23:24:27.413768+00:00"
+  },
+  {
+    "check_id": "QC-02",
+    "dimension": "FRESHNESS",
+    "description": "Gold computado nas últimas 24h",
+    "passed": true,
+    "value": 10.128371953964233,
+    "threshold": null,
+    "message": "Gold gerado há 10s",
+    "evaluated_at": "2026-06-08T23:24:27.413781+00:00"
+  },
+  {
+    "check_id": "QC-03",
+    "dimension": "VOLUME",
+    "description": "Eventos por minuto >= 100 durante o evento ao vivo",
+    "passed": false,
+    "value": 5,
+    "threshold": 100,
+    "message": "Mínimo 5 eventos/min abaixo de 100 (média: 731)",
+    "evaluated_at": "2026-06-08T23:24:27.413786+00:00"
+  },
+  {
+    "check_id": "QC-04",
+    "dimension": "VOLUME",
+    "description": "Taxa de duplicatas < 2%",
+    "passed": true,
+    "value": 0.009644043102364417,
+    "threshold": null,
+    "message": "Taxa 0.96% (1,304/135,213 eventos duplicados)",
+    "evaluated_at": "2026-06-08T23:24:27.413790+00:00"
+  },
+  {
+    "check_id": "QC-05",
+    "dimension": "SCHEMA",
+    "description": "Campos obrigatórios presentes em todos os eventos",
+    "passed": true,
+    "value": 0.0,
+    "threshold": null,
+    "message": "Todos 135,213 eventos têm campos obrigatórios",
+    "evaluated_at": "2026-06-08T23:24:27.413793+00:00"
+  },
+  {
+    "check_id": "QC-06",
+    "dimension": "DISTRIBUTION",
+    "description": "Error rate cdn-b na janela de degradação < 20%",
+    "passed": true,
+    "value": 0.009615384615384616,
+    "threshold": null,
+    "message": "Error rate cdn-b = 0.96% na janela de degradação (esperado: maior que normal, dentro do SLO)",
+    "evaluated_at": "2026-06-08T23:24:27.413797+00:00"
+  }
+]

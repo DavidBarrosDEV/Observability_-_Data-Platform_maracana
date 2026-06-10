@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "content_metadata_v1",
+  "title": "ContentMetadata",
+  "description": "Catálogo de conteúdo (SCD — Slowly Changing Dimension). Versiona via updated_at.",
+  "type": "object",
+  "required": ["content_id","title","genre","is_live","scheduled_start_utc","rights_territories","classification","ad_pod_policy","language"],
+  "additionalProperties": true,
+  "properties": {
+    "content_id":           { "type": "string" },
+    "title":                { "type": "string" },
+    "genre":                { "type": "string", "enum": ["sports","telenovela","news","reality","drama","comedy","documentary","kids","movie","variety"] },
+    "is_live":              { "type": "boolean" },
+    "is_premium":           { "type": "boolean" },
+    "scheduled_start_utc":  { "type": "string", "format": "date-time" },
+    "scheduled_end_utc":    { "type": "string", "format": "date-time" },
+    "rights_window_start":  { "type": "string", "format": "date-time" },
+    "rights_window_end":    { "type": "string", "format": "date-time" },
+    "rights_territories":   { "type": "array", "items": { "type": "string" } },
+    "classification":       { "type": "string", "enum": ["L","10","12","14","16","18"] },
+    "ad_pod_policy":        { "type": "string", "enum": ["preroll_only","midroll_dynamic_ssai","midroll_static","no_ads","preroll_and_midroll"] },
+    "language":             { "type": "string" },
+    "duration_min":         { "type": "integer", "minimum": 0 },
+    "eidr_id":              { "type": "string" },
+    "gracenote_id":         { "type": "string" },
+    "created_at":           { "type": "string", "format": "date-time" },
+    "updated_at":           { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ad_decisions_v1",
+  "title": "AdDecision",
+  "description": "Resposta do ad server por impressão × slot SCTE-35. user_id_anon NÃO casa diretamente com player_events.user_id (segmentação por marker_id + janela temporal).",
+  "type": "object",
+  "required": ["decision_id","marker_id","event_id_scte","channel","user_id_anon","slot_index","creative_id","creative_duration_s","advertiser_id","price_cpm_brl","served_ts","ssai_provider"],
+  "additionalProperties": false,
+  "properties": {
+    "decision_id":         { "type": "string", "format": "uuid" },
+    "marker_id":           { "type": "string", "format": "uuid" },
+    "event_id_scte":       { "type": "integer" },
+    "channel":             { "type": "string" },
+    "user_id_anon":        { "type": "string", "description": "Anonimizado pelo ad server — não casa com player user_id" },
+    "slot_index":          { "type": "integer", "minimum": 0 },
+    "creative_id":         { "type": "string" },
+    "creative_duration_s": { "type": "integer", "minimum": 0 },
+    "advertiser_id":       { "type": "string" },
+    "advertiser_name":     { "type": "string" },
+    "price_cpm_brl":       { "type": "number", "minimum": 0 },
+    "served_ts":           { "type": "string", "format": "date-time" },
+    "ssai_provider":       { "type": "string" }
+  }
+}

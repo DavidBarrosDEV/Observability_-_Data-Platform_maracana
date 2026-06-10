@@ -1,0 +1,150 @@
+# SLOs de Dados — Operação Maracanã
+# Baseados nos requisitos das três diretorias (comercial, produto, financeiro)
+# Formato: cada SLO tem id, dimensão, descrição, threshold, janela de medição e owner.
+
+version: "1.0"
+event: "Final Brasileirão 2026"
+owner: "CoE Observabilidade & Plataforma de Dados"
+
+slos:
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # FRESHNESS — latência dos dados
+  # ──────────────────────────────────────────────────────────────────────────
+
+  - id: SLO-01
+    dimension: freshness
+    name: "Silver Latency p95"
+    description: >
+      Percentil 95 do tempo entre evento ocorrer no player e estar disponível
+      na Silver (near real-time). Crítico para a diretoria comercial que precisa
+      de métricas durante o próprio jogo.
+    threshold: 30        # segundos
+    threshold_unit: seconds
+    measurement_window: 5m
+    owner: comercial
+    alert_on_breach: true
+    check_id: QC-01
+
+  - id: SLO-02
+    dimension: freshness
+    name: "Gold Daily Freshness"
+    description: >
+      A camada Gold deve ser recomputada e disponível até 06:00 BRT do dia
+      seguinte ao evento. É a "verdade contábil" para o faturamento.
+    threshold: 24        # horas após o evento
+    threshold_unit: hours
+    measurement_window: 1d
+    owner: financeiro
+    alert_on_breach: true
+    check_id: QC-02
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # VOLUME — quantidade de dados esperada
+  # ──────────────────────────────────────────────────────────────────────────
+
+  - id: SLO-03
+    dimension: volume
+    name: "Minimum Events per Minute"
+    description: >
+      Durante o evento ao vivo (21:45–23:30 UTC), o pipeline deve processar
+      no mínimo 100 eventos/min. Volume abaixo indica queda no ingest ou
+      perda de dados do broker.
+    threshold: 100
+    threshold_unit: events/minute
+    measurement_window: 1m
+    owner: produto
+    alert_on_breach: true
+    check_id: QC-03
+
+  - id: SLO-04
+    dimension: volume
+    name: "Duplicate Rate"
+    description: >
+      Taxa de duplicatas (mesmo event_id) deve ser < 2%. O broker opera em
+      at-least-once; duplicatas acima do threshold indicam redelivery excessivo
+      ou bug no producer.
+    threshold: 0.02      # 2%
+    threshold_unit: ratio
+    measurement_window: 15m
+    owner: engenharia
+    alert_on_breach: false   # warning, não page
+    check_id: QC-04
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # SCHEMA — integridade e evolução de contratos
+  # ──────────────────────────────────────────────────────────────────────────
+
+  - id: SLO-05
+    dimension: schema
+    name: "Required Fields Completeness"
+    description: >
+      100% dos eventos devem ter event_id, session_id, timestamp, event_type
+      e cdn. Zero tolerância — campos ausentes invalidam métricas de CCV
+      e faturamento.
+    threshold: 0.0       # 0% missing
+    threshold_unit: missing_rate
+    measurement_window: 5m
+    owner: engenharia
+    alert_on_breach: true
+    check_id: QC-05
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # DISTRIBUTION — distribuições estatísticas esperadas
+  # ──────────────────────────────────────────────────────────────────────────
+
+  - id: SLO-06
+    dimension: distribution
+    name: "CDN-B Error Rate During Degradation Window"
+    description: >
+      Error rate da cdn-b durante a janela [60-75 min] do evento é esperado
+      ser maior que o normal (injeção proposital), mas deve permanecer < 20%.
+      Acima de 20% = runbook de failover CDN deve ser acionado.
+    threshold: 0.20      # 20%
+    threshold_unit: ratio
+    measurement_window: 15m
+    owner: produto
+    alert_on_breach: true
+    runbook: "RUNBOOK.md#cdn-b-degradada"
+    check_id: QC-06
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # EXTRAS (bonus)
+  # ──────────────────────────────────────────────────────────────────────────
+
+  - id: SLO-07
+    dimension: distribution
+    name: "Rebuffering Ratio Normal CDNs"
+    description: >
+      cdn-a e cdn-c devem manter rebuffering_ratio < 5% em condições normais.
+      Excedendo esse valor fora da janela de degradação, indica problema
+      sistêmico independente do teste cdn-b.
+    threshold: 0.05
+    threshold_unit: ratio
+    measurement_window: 5m
+    owner: produto
+    alert_on_breach: true
+
+  - id: SLO-08
+    dimension: freshness
+    name: "Schema Evolution Detection"
+    description: >
+      Novos campos em eventos (schema v2+) devem ser detectados em < 60s
+      pelo pipeline de monitoramento. Permite acionar validação de compat
+      antes de impactar consumidores downstream.
+    threshold: 60
+    threshold_unit: seconds
+    measurement_window: realtime
+    owner: engenharia
+    alert_on_breach: false   # info — schema evolution é controlada
+
+burn_rates:
+  - window: 1h
+    multiplier: 14.4     # consome 14.4x o error budget por hora
+    alert_severity: page
+  - window: 6h
+    multiplier: 6.0
+    alert_severity: ticket
+  - window: 24h
+    multiplier: 3.0
+    alert_severity: info

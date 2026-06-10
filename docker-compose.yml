@@ -1,0 +1,129 @@
+version: "3.8"
+
+networks:
+  maracana:
+    driver: bridge
+
+volumes:
+  redpanda-data:
+
+services:
+  # ─── Broker ───────────────────────────────────────────────────────────────
+  redpanda:
+    image: redpandadata/redpanda:v23.3.9
+    container_name: maracana-redpanda
+    command:
+      - redpanda start
+      - --smp 1
+      - --memory 512M
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --schema-registry-addr http://0.0.0.0:8081
+      - --rpc-addr redpanda:33145
+      - --advertise-rpc-addr redpanda:33145
+    ports:
+      - "19092:19092"   # external Kafka API
+      - "8081:8081"     # schema registry
+      - "9644:9644"     # admin API
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    networks:
+      - maracana
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  redpanda-console:
+    image: redpandadata/console:v2.4.3
+    container_name: maracana-console
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKERS: "redpanda:9092"
+      SCHEMAREGISTRY_ENABLED: "true"
+      SCHEMAREGISTRY_URLS: "http://redpanda:8081"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    networks:
+      - maracana
+
+  # ─── Pipeline ─────────────────────────────────────────────────────────────
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maracana-producer
+    command: python -m pipeline.producer
+    volumes:
+      - ./data:/app/data
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "redpanda:9092"
+      SIMULATION_MODE: "false"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    networks:
+      - maracana
+
+  bronze-writer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maracana-bronze
+    command: python -m pipeline.bronze_writer
+    volumes:
+      - ./data:/app/data
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "redpanda:9092"
+    depends_on:
+      producer:
+        condition: service_started
+    networks:
+      - maracana
+
+  silver-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maracana-silver
+    command: python -m pipeline.silver_processor
+    volumes:
+      - ./data:/app/data
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "redpanda:9092"
+    depends_on:
+      bronze-writer:
+        condition: service_started
+    networks:
+      - maracana
+
+  # ─── Serving ──────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maracana-api
+    command: uvicorn serving.api:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - maracana
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maracana-dashboard
+    command: streamlit run serving/dashboard.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - maracana

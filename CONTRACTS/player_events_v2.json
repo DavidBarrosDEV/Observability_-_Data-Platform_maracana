@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "player_events_v2",
+  "title": "PlayerEvent",
+  "description": "Telemetria de player v2 — adiciona network_type. BACKWARD-compatible com v1: campo novo é opcional com default null, consumidores v1 ignoram campo extra (additionalProperties: true).",
+  "type": "object",
+  "required": [
+    "event_id", "session_id", "user_id", "timestamp", "event_type",
+    "content_id", "is_live", "device", "geo", "cdn",
+    "bitrate_kbps", "buffer_length_ms", "playhead_position_s"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "event_id":            { "type": "string", "format": "uuid" },
+    "session_id":          { "type": "string", "format": "uuid" },
+    "user_id":             { "type": "string" },
+    "timestamp":           { "type": "string", "format": "date-time" },
+    "event_type": {
+      "type": "string",
+      "enum": ["video_start","video_end","heartbeat","buffer_start","buffer_end",
+               "bitrate_switch","ad_start","ad_end","error","seek"]
+    },
+    "content_id":          { "type": "string" },
+    "is_live":             { "type": "boolean" },
+    "device": {
+      "type": "object",
+      "required": ["type", "model", "os", "app_version"],
+      "properties": {
+        "type":        { "type": "string", "enum": ["smart_tv","mobile","web","tablet","ctv"] },
+        "model":       { "type": "string" },
+        "os":          { "type": "string" },
+        "app_version": { "type": "string" }
+      }
+    },
+    "geo": {
+      "type": "object",
+      "required": ["region", "state", "city", "isp"],
+      "properties": {
+        "region": { "type": "string" },
+        "state":  { "type": "string" },
+        "city":   { "type": "string" },
+        "isp":    { "type": "string" }
+      }
+    },
+    "cdn":                  { "type": "string" },
+    "bitrate_kbps":         { "type": "integer", "minimum": 0 },
+    "buffer_length_ms":     { "type": "integer", "minimum": 0 },
+    "playhead_position_s":  { "type": "integer", "minimum": 0 },
+    "error_code":           { "type": ["string", "null"] },
+    "schema_version":       { "type": "string", "enum": ["v1", "v2"], "default": "v1" },
+    "network_type": {
+      "type": ["string", "null"],
+      "enum": ["wifi", "cellular", "ethernet", "unknown", null],
+      "default": null,
+      "description": "NOVO em v2. Null para eventos v1 (compatibilidade retroativa). Consumidores legados devem ignorar."
+    }
+  }
+}
